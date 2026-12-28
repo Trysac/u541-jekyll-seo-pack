@@ -1,49 +1,56 @@
-# jekyll-seo-pack
+# u541-jekyll-seo-pack
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/u541-jekyll-seo-pack/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u541-jekyll-seo-pack/actions/workflows/ci.yml)
+Jekyll plugin that writes page metadata, canonical links, a sitemap and structured data, and warns about missing or repeated titles and descriptions.
 
-Jekyll plugin that writes page metadata, canonical links, sitemap and structured data, and warns about missing or repeated ones
+## Installation
 
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
-
-## Install
+The package is not published. Install it from the repository by adding this line to the `Gemfile` of your site:
 
 ```ruby
-# Gemfile
-gem "u541-jekyll-seo-pack"
+gem "u541-jekyll-seo-pack", git: "https://github.com/Trysac/u541-jekyll-seo-pack"
 ```
 
-Until it is published on RubyGems, point the Gemfile at a release tag:
-`gem "u541-jekyll-seo-pack", git: "https://github.com/Trysac/u541-jekyll-seo-pack", tag: "v0.1.0"`. Requires Ruby 4.0 or newer. No
-dependencies outside the Ruby standard library.
+Then load it with a file `_plugins/seo_pack.rb` containing `require "trysac/jekyll_seo_pack"`.
 
 ## Usage
 
-```ruby
-require "trysac/jekyll_seo_pack"
+Put the tag once in the `<head>` of a layout:
 
-# normalize trims surrounding whitespace and lower-cases the text.
-Trysac::JekyllSeoPack::Text.normalize("  Hello World ") # => "hello world"
-
-# Blank input is rejected explicitly instead of returning an empty string.
-Trysac::JekyllSeoPack::Text.normalize("   ") # raises Trysac::JekyllSeoPack::BlankInputError ("input is blank")
+```liquid
+<head>
+  {% seo_pack %}
+</head>
 ```
 
-## Documentation
+It writes the `<title>` (`Page | Site`), the description (front matter, or the excerpt cut on a full word at 160 characters), the canonical link, the robots element for `noindex: true`, Open Graph elements (`og:image` only when the page has an `image`) and JSON-LD (`BlogPosting` for posts, `WebPage` for pages). `sitemap.xml` is generated in URL order with `lastmod` from the front matter; pages with `sitemap: false` or `noindex: true` are left out.
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+Each build prints `duplicate title "Hello": /a/, /b/` and `missing description: /c/`. To fail the build instead, set in `_config.yml`:
+
+```yaml
+seo_pack:
+  strict: true
+```
+
+The building blocks can also be used from Ruby:
+
+```ruby
+require "trysac/jekyll_seo_pack"
+entries = [Trysac::JekyllSeoPack::Audit::Entry.new(url: "/a/", title: "Hello", description: nil)]
+puts Trysac::JekyllSeoPack::Audit.problems(entries)
+config = { "url" => "https://example.com", "title" => "My Blog" }
+puts Trysac::JekyllSeoPack::Head.new(config, { "title" => "Hello", "url" => "/hello/" }).html
+```
+
+## Security
+
+See [docs/SECURITY.md](docs/SECURITY.md) for the threat model and its limits.
 
 ## How to verify
 
-Run `make ci` from the repository root. It runs the same gate as the factory and CI, and it must pass before a pull request.
+```sh
+bundle install
+bundle exec rspec
+ruby scripts/check.rb
+```
 
-## License
-
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+The specs build real fixture sites with `Jekyll::Site#process` in a temporary folder, use no network, and check that two builds give identical bytes.
