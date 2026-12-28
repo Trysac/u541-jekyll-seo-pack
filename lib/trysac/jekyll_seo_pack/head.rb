@@ -87,7 +87,13 @@ module Trysac
         raw = raw.to_s.strip
         return nil if raw.empty?
 
+        return "#{url_scheme}:#{raw}" if raw.start_with?("//")
+
         raw.match?(%r{\Ahttps?://}i) ? raw : Support.absolute_url(@config, raw)
+      end
+
+      def url_scheme
+        @config["url"].to_s[/\Ahttps?(?=:)/i] || "https"
       end
 
       def escape(text)

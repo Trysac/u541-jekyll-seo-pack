@@ -55,4 +55,12 @@ RSpec.describe Trysac::JekyllSeoPack::Head do
     expect(data).not_to have_key("author")
     expect(data).not_to have_key("datePublished")
   end
+
+  it "keeps the host of a protocol-relative image and takes the scheme of the site" do
+    page = { "url" => "/", "image" => "//cdn.example.com/x.png" }
+    { "http://example.com" => "http", "https://example.com" => "https", nil => "https" }.each do |url, scheme|
+      html = described_class.new({ "url" => url }, page).html
+      expect(html).to include(%(<meta property="og:image" content="#{scheme}://cdn.example.com/x.png">))
+    end
+  end
 end
