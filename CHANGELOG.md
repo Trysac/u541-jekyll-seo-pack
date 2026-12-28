@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add the Jekyll `seo_pack` tag (title, description, canonical, robots, Open Graph, JSON-LD), the `Sitemap` generator and the `Audit` with strict mode.
 - Initial project structure from the factory utility template.

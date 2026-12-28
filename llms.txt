@@ -1,16 +1,15 @@
 # jekyll-seo-pack
 
-> Jekyll plugin that writes page metadata, canonical links, sitemap and structured data, and warns about missing or repeated ones Gem `u541-jekyll-seo-pack`, module `Trysac::JekyllSeoPack`, MIT licensed, Ruby >= 4.0,
-> standard library only.
+> Jekyll plugin that writes page metadata, canonical links, sitemap and structured data, and warns about missing or repeated ones. Gem `u541-jekyll-seo-pack`, module `Trysac::JekyllSeoPack`, MIT licensed, Ruby >= 4.0, standard library only, plus Jekyll >=4.3,<5.
 
 ## Docs
 
 - [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
 - [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
 - [Testing](docs/TESTING.md): how to run and extend the specs
+- [Security](docs/SECURITY.md): threat model and limits
 
 ## Optional
 
 - [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Project](docs/PROJECT.md): objective, scope and effort record

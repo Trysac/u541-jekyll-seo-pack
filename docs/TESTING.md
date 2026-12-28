@@ -18,6 +18,8 @@ ruby scripts/check.rb    # every gate, as CI and the factory run it
 - Each bug fix starts with a failing spec that reproduces it.
 - Specs are deterministic: no network, no wall clock, no dependence on order (RSpec runs them in
   random order).
+- Fixture sites are built with `Jekyll::Site#process` in a temporary folder; the generated files
+  are read and compared, and two builds are checked for identical bytes.
 
 ## Tiers
 
